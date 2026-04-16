@@ -1,0 +1,16 @@
+{
+  "name": "energyoptimizer",
+  "version": "1.0.0",
+  "description": "EcoSmart AI Energy Optimizer — MERN + Python full stack",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "server": "npm run dev --prefix server",
+    "client": "npm run dev --prefix client",
+    "dev": "concurrently --names \"SERVER,CLIENT\" --prefix-colors \"green,magenta\" \"npm run server\" \"npm run client\"",
+    "start:server": "npm run dev --prefix server",
+    "start:client": "npm run dev --prefix client"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
