@@ -1,4 +1,6 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import express from 'express';
 import cors from 'cors';
 import cron from 'node-cron';
@@ -6,6 +8,14 @@ import { createServer } from 'http';
 import { Server } from 'socket.io';
 
 import { connectDB } from './db.js';
+
+// Load env from server/.env first, then fallback to repo root .env
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.join(__dirname, '.env') });
+// Fallback: allow a root-level .env when running from repo root
+dotenv.config();
 
 // Routes
 import healthRoutes   from './routes/healthRoutes.js';
@@ -32,12 +42,12 @@ export const io = new Server(httpServer, {
   cors: { origin: '*', methods: ['GET', 'POST'] }
 });
 
-io.on('connection', (socket) => {
+i.on('connection', (socket) => {
   console.log(`[SOCKET] Client connected: ${socket.id}`);
   socket.on('disconnect', () => console.log(`[SOCKET] Client disconnected: ${socket.id}`));
 });
 
-// ── Middleware ────────────────────────────────────────────────────────────────
+// ── Middleware ───────────────────────────────────────────────────────────────
 app.use(cors());
 app.use(express.json());
 
@@ -86,8 +96,13 @@ const start = async () => {
   import('./simulator.js');
 
   httpServer.listen(PORT, () => {
+    const model = process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.1-8b-instruct:free';
+    const hasKey = !!process.env.OPENROUTER_API_KEY;
     console.log(`[SERVER] EcoSmart API Gateway on http://localhost:${PORT}`);
-    console.log(`[SERVER] AI Engine: OpenRouter (${process.env.OPENROUTER_API_KEY ? 'key configured — ' + (process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.1-8b-instruct:free') : 'NO KEY — using fallback'})`);
+    console.log(`[SERVER] AI Engine: OpenRouter (${hasKey ? 'key configured — ' + model : 'NO KEY — using fallback'})`);
+    if (!hasKey) {
+      console.warn('[SERVER] Missing OPENROUTER_API_KEY. Set it in server/.env or repo root .env and restart the server.');
+    }
     console.log(`[SERVER] Layers: INGESTION → PROCESSING → STORAGE → PRESENTATION`);
   });
 
